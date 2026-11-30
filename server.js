@@ -122,6 +122,9 @@ app.get('/api/me', async (req, res) => {
   }
 });
 
+// ระบบร้านค้า (ประเภทสินค้า + สินค้า) ใช้ฐานข้อมูลเดียวกัน
+app.use('/api', require('./shop/routes'));
+
 app.use((_req, res) => res.status(404).json({ error: 'ไม่พบเส้นทางนี้' }));
 
 async function start() {
@@ -129,6 +132,7 @@ async function start() {
     await mongoose.connect(MONGODB_URI);
     console.log('เชื่อมต่อ MongoDB แล้ว');
     await seedIfEmpty();
+    await require('./shop/seed-shop')();
   } else {
     if (PROD) console.warn('คำเตือน: ไม่ได้ตั้ง MONGODB_URI ใช้บัญชีตัวอย่างในหน่วยความจำ');
     else console.log('ไม่ได้ตั้ง MONGODB_URI ใช้บัญชีตัวอย่างในหน่วยความจำ');

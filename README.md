@@ -72,3 +72,21 @@ MONGODB_URI="mongodb+srv://..." npm run seed
 - ไฟล์รายชื่อของวิทยาลัยใช้รูปแบบ `รหัส, ชื่อ, กลุ่ม` สคริปต์จะสุ่มรหัสผ่านให้แต่ละคน
 - ไฟล์ `seed-users.json` อยู่ใน `.gitignore` แล้ว จะไม่ขึ้น GitHub
 - เซอร์วิสที่ใช้บัญชีนักเรียนจริงควรตั้ง `ALLOW_REGISTER=false`
+
+## ระบบร้านค้า (ประเภทสินค้า + สินค้า)
+
+API ตัวเดียวกันนี้มีเส้นทางร้านค้าเพิ่ม ใช้ฐานข้อมูล MongoDB เดียวกับระบบ login (ต้องตั้ง `MONGODB_URI`) โค้ดอยู่ในโฟลเดอร์ `shop/`
+
+| เส้นทาง | ทำอะไร |
+|---|---|
+| `GET /api/categories` | ดูประเภทสินค้าทั้งหมด |
+| `POST /api/categories` | เพิ่มประเภท ส่ง `{ "name", "description" }` (ชื่อซ้ำ 409, ไม่กรอกชื่อ 400) |
+| `PUT /api/categories/:id` · `DELETE /api/categories/:id` | แก้ / ลบประเภท (ลบไม่ได้ถ้ายังมีสินค้า) |
+| `GET /api/products` | ดูสินค้า (กรอง `?category=ชื่อประเภท` ค้นหา `?q=ชา`) |
+| `GET /api/products/:id` | ดูสินค้าชิ้นเดียว |
+| `POST /api/products` | เพิ่มสินค้า ส่ง `{ "name", "price", "stock", "category": "<id ประเภท>", "emoji", "description" }` |
+| `PUT /api/products/:id` · `DELETE /api/products/:id` | แก้ / ลบสินค้า |
+
+ตาราง `categories`: `name` (จำเป็น ห้ามซ้ำ), `description` · ตาราง `products`: `name`, `price`, `stock`, `category` (id ของประเภท), `emoji`, `description`
+ครั้งแรกที่ตารางว่าง ระบบใส่ตัวอย่าง 3 ประเภท 12 สินค้า ไม่ตั้ง `MONGODB_URI` เส้นทางร้านค้าจะตอบ 503
+ระบบร้านค้าไม่มีการตรวจสิทธิ์ ใครรู้ URL ก็เพิ่ม/ลบได้ เหมาะกับการฝึกในห้องเรียน
