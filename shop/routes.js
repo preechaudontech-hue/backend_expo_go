@@ -37,9 +37,18 @@ function fail(res, e) {
 router.get('/categories', async (_req, res) => {
   try { res.json({ categories: (await Category.find().sort('name')).map(catShape) }); } catch (e) { fail(res, e); }
 });
+// ชื่อประเภทห้ามซ้ำ (ตรวจในโค้ด เพราะนักเรียนสร้าง collection เองโดยไม่มี unique index)
+async function nameTaken(name, exceptId) {
+  if (typeof name !== 'string' || !name.trim()) return false;
+  const filter = { name: name.trim() };
+  if (exceptId) filter._id = { $ne: exceptId };
+  return !!(await Category.exists(filter));
+}
+
 router.post('/categories', async (req, res) => {
   try {
     const b = req.body || {};
+    if (await nameTaken(b.name)) return res.status(409).json({ error: 'ชื่อนี้มีอยู่แล้ว' });
     const c = await Category.create({ name: b.name, description: b.description });
     res.status(201).json({ category: catShape(c) });
   } catch (e) { fail(res, e); }
@@ -47,6 +56,7 @@ router.post('/categories', async (req, res) => {
 router.put('/categories/:id', async (req, res) => {
   try {
     const b = req.body || {};
+    if (await nameTaken(b.name, req.params.id)) return res.status(409).json({ error: 'ชื่อนี้มีอยู่แล้ว' });
     const c = await Category.findByIdAndUpdate(req.params.id,
       { name: b.name, description: b.description }, { new: true, runValidators: true });
     if (!c) return res.status(404).json({ error: 'ไม่พบประเภทสินค้า' });

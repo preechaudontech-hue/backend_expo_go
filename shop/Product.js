@@ -10,7 +10,8 @@ const productSchema = new mongoose.Schema(
     emoji: { type: String, trim: true, maxlength: 8, default: '📦' },
     description: { type: String, trim: true, maxlength: 300, default: '' },
   },
-  { timestamps: true }
+  // ไม่สร้าง collection ให้เอง นักเรียนสร้างใน Atlas เอง
+  { timestamps: true, autoCreate: false, autoIndex: false }
 );
 
 module.exports = mongoose.model('Product', productSchema);

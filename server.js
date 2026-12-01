@@ -132,7 +132,8 @@ async function start() {
     await mongoose.connect(MONGODB_URI);
     console.log('เชื่อมต่อ MongoDB แล้ว');
     await seedIfEmpty();
-    await require('./shop/seed-shop')();
+    // สินค้าตัวอย่างใส่ให้เฉพาะเมื่อตั้ง SEED_SHOP=true (ค่าเริ่มต้น: นักเรียนสร้างตารางและข้อมูลเองใน Atlas)
+    if (process.env.SEED_SHOP === 'true') await require('./shop/seed-shop')();
   } else {
     if (PROD) console.warn('คำเตือน: ไม่ได้ตั้ง MONGODB_URI ใช้บัญชีตัวอย่างในหน่วยความจำ');
     else console.log('ไม่ได้ตั้ง MONGODB_URI ใช้บัญชีตัวอย่างในหน่วยความจำ');
