@@ -90,4 +90,4 @@ API ตัวเดียวกันนี้มีเส้นทางร้�
 
 ตาราง `categories`: `name` (จำเป็น ห้ามซ้ำ), `description` · ตาราง `products`: `name`, `price`, `stock`, `category` (id ของประเภท), `emoji`, `description`
 **นักเรียนสร้าง collection `categories` และ `products` เองใน Atlas** (API ไม่สร้างให้ ก่อนสร้าง `GET` จะได้รายการว่าง) ถ้าอยากได้สินค้าตัวอย่าง 3 ประเภท 12 สินค้า ให้ตั้ง `SEED_SHOP=true` · ไม่ตั้ง `MONGODB_URI` เส้นทางร้านค้าจะตอบ 503
-ระบบร้านค้าไม่มีการตรวจสิทธิ์ ใครรู้ URL ก็เพิ่ม/ลบได้ เหมาะกับการฝึกในห้องเรียน
+การดู (GET) เปิดให้ทุกคน ส่วนการเพิ่ม / แก้ / ลบ (POST, PUT, DELETE) ต้องส่ง header `Authorization: Bearer <token>` จาก `/api/login` ไม่ส่งได้ 401

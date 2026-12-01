@@ -4,6 +4,7 @@ const express = require('express');
 const mongoose = require('mongoose');
 const Category = require('./Category');
 const Product = require('./Product');
+const requireAuth = require('./auth');
 
 const router = express.Router();
 
@@ -45,7 +46,7 @@ async function nameTaken(name, exceptId) {
   return !!(await Category.exists(filter));
 }
 
-router.post('/categories', async (req, res) => {
+router.post('/categories', requireAuth, async (req, res) => {
   try {
     const b = req.body || {};
     if (await nameTaken(b.name)) return res.status(409).json({ error: 'ชื่อนี้มีอยู่แล้ว' });
@@ -53,7 +54,7 @@ router.post('/categories', async (req, res) => {
     res.status(201).json({ category: catShape(c) });
   } catch (e) { fail(res, e); }
 });
-router.put('/categories/:id', async (req, res) => {
+router.put('/categories/:id', requireAuth, async (req, res) => {
   try {
     const b = req.body || {};
     if (await nameTaken(b.name, req.params.id)) return res.status(409).json({ error: 'ชื่อนี้มีอยู่แล้ว' });
@@ -63,7 +64,7 @@ router.put('/categories/:id', async (req, res) => {
     res.json({ category: catShape(c) });
   } catch (e) { fail(res, e); }
 });
-router.delete('/categories/:id', async (req, res) => {
+router.delete('/categories/:id', requireAuth, async (req, res) => {
   try {
     if (await Product.exists({ category: req.params.id })) return res.status(409).json({ error: 'ลบไม่ได้ ยังมีสินค้าในประเภทนี้' });
     const c = await Category.findByIdAndDelete(req.params.id);
@@ -97,7 +98,7 @@ router.get('/products/:id', async (req, res) => {
   } catch (e) { fail(res, e); }
 });
 // body: { name, price, stock, category: <id ของประเภท>, emoji, description }
-router.post('/products', async (req, res) => {
+router.post('/products', requireAuth, async (req, res) => {
   try {
     const { name, price, stock, category, emoji, description } = req.body || {};
     if (category && !(await Category.exists({ _id: category }))) return res.status(400).json({ error: 'ไม่พบประเภทสินค้านี้' });
@@ -105,7 +106,7 @@ router.post('/products', async (req, res) => {
     res.status(201).json({ product: shape(await p.populate('category')) });
   } catch (e) { fail(res, e); }
 });
-router.put('/products/:id', async (req, res) => {
+router.put('/products/:id', requireAuth, async (req, res) => {
   try {
     const { name, price, stock, category, emoji, description } = req.body || {};
     const p = await Product.findByIdAndUpdate(req.params.id, { name, price, stock, category, emoji, description },
@@ -114,7 +115,7 @@ router.put('/products/:id', async (req, res) => {
     res.json({ product: shape(await p.populate('category')) });
   } catch (e) { fail(res, e); }
 });
-router.delete('/products/:id', async (req, res) => {
+router.delete('/products/:id', requireAuth, async (req, res) => {
   try {
     const p = await Product.findByIdAndDelete(req.params.id);
     if (!p) return res.status(404).json({ error: 'ไม่พบสินค้า' });
